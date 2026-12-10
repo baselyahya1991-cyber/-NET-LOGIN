@@ -28,7 +28,12 @@ jobs:
       - name: Extract project
         run: |
           mkdir -p extracted
-          unzip -q NET-LOGIN.zip -d extracted
+          ZIP_FILE=$(find . -name 'NET-LOGIN.zip' -type f -print -quit)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "NET-LOGIN.zip not found"
+            exit 1
+          fi
+          unzip -q "$ZIP_FILE" -d extracted
           echo "Project extracted successfully"
 
       - name: Build APK
