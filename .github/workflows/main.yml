@@ -1,11 +1,10 @@
-
 name: NET LOGIN APK Builder
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'NET-LOGIN.zip'
+      - 'net-login.zip'
       - '.github/workflows/main.yml'
 
 permissions:
@@ -28,11 +27,16 @@ jobs:
       - name: Extract project
         run: |
           mkdir -p extracted
-          ZIP_FILE=$(find . -name 'NET-LOGIN.zip' -type f -print -quit)
+
+          ZIP_FILE=$(find . -type f -iname 'net-login.zip' -print -quit)
+
           if [ -z "$ZIP_FILE" ]; then
-            echo "NET-LOGIN.zip not found"
+            echo "ZIP FILE NOT FOUND"
+            find . -maxdepth 4 -type f
             exit 1
           fi
+
+          echo "Found ZIP: $ZIP_FILE"
           unzip -q "$ZIP_FILE" -d extracted
           echo "Project extracted successfully"
 
@@ -42,11 +46,13 @@ jobs:
 
           if [ -z "$WRAPPER" ]; then
             echo "Gradle wrapper not found"
+            find extracted -maxdepth 5 -type f
             exit 1
           fi
 
           PROJECT_DIR=$(dirname "$WRAPPER")
           cd "$PROJECT_DIR"
+
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
